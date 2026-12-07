@@ -16,11 +16,12 @@
 #include "joystick.h"
 #include "assistant.h"
 
+
 // CPU first; enable only after checking both boards and unused GPIOs.
-#define EDGE_USE_FPGA 0
+#define EDGE_USE_FPGA 1
 #if EDGE_USE_FPGA
-constexpr int FPGA_RX = -1;
-constexpr int FPGA_TX = -1;
+constexpr int FPGA_RX = 18;
+constexpr int FPGA_TX = 19;
 static_assert(FPGA_RX >= 0 && FPGA_TX >= 0 && FPGA_RX != FPGA_TX,
               "Set verified UART GPIOs first");
 EdgeFpga fpga(Serial2);
@@ -35,7 +36,7 @@ const char* respondToEditor(const char* question) {
   return answer.c_str();
 }
 
-#define USE_LCD 1   // 1 = draw on the I2C LCD1602 (needs LiquidCrystal I2C library), 0 = Serial only
+#define USE_LCD 1
 
 #if USE_LCD
 #include <Wire.h>
@@ -99,13 +100,32 @@ void setup() {
 #if EDGE_USE_FPGA
   Serial2.begin(115200, SERIAL_8N1, FPGA_RX, FPGA_TX);
   setEdgeBackend(EdgeBackend::FPGA, &fpga);
+  delay(1000);
+
+  Serial.println("Testing FPGA inference...");
+
+  String testAnswer = askEdgeMind("hello");
+
+  Serial.printf("Backend: %s\n", edgeLastBackend());
+  Serial.println(testAnswer);
 #else
   setEdgeBackend(EdgeBackend::CPU);
 #endif
 #if USE_LCD
-  Wire.begin(21, 22);
+  Wire.begin(26, 27);
+  Wire.setClock(100000);
+
   lcd.init();
   lcd.backlight();
+  lcd.clear();
+
+  lcd.setCursor(0, 0);
+  lcd.print("EdgeMind AI");
+  lcd.setCursor(0, 1);
+  lcd.print("Initializing...");
+  delay(1500);
+
+  lcd.clear();
 #endif
   joystickBegin();
   delay(500);
@@ -131,4 +151,12 @@ void loop() {
 
   ui.tick(millis());
   if (ui.takeChanged()) drawScreen();
+
+  static int lastSW = -1;
+  int sw = digitalRead(32);
+
+  if (sw!= lastSW) {
+    Serial.printf("Joystick SW: %d\n", sw);
+    lastSW = sw;
+  }
 }

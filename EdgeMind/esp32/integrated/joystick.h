@@ -4,9 +4,9 @@
 // SunFounder ESP32 kit joystick module -> named events.
 // Wiring (kit example 5.11): VRX -> IO34, VRY -> IO35, SW -> IO33, +5V -> 3.3V, GND -> GND.
 // Power it from 3.3 V so the analog outputs stay within the ESP32's 0-3.3 V ADC range.
-#define JOY_PIN_X   34
-#define JOY_PIN_Y   35
-#define JOY_PIN_SW  33     // LOW when pressed (built-in pull-up on the kit board)
+#define JOY_PIN_X   25
+#define JOY_PIN_Y   33
+#define JOY_PIN_SW  32     // LOW when pressed (built-in pull-up on the kit board)
 
 // Raw readings are 0-4095. Rest position sits near the middle; past these limits = a push.
 #define JOY_LOW     1000
