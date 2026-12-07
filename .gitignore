@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Arduino build files
+build/
+*.elf
+*.o
+
+# FPGA simulation files
+*.vvp
+*.vcd
+
+# IDE files
+.vscode/
+.idea/
+
+# Secrets
+.env
+.env.*
+*.pem
+
+# OS files
+.DS_Store
+Thumbs.db

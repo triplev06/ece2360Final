@@ -1,0 +1,136 @@
+{
+  "train_count": 643,
+  "calibration_count": 157,
+  "test_count": 96,
+  "threshold": 0.5,
+  "min_margin": 0.2,
+  "novel_count": 79,
+  "results": {
+    "baseline": {
+      "overall": [
+        85,
+        96
+      ],
+      "supported": [
+        81,
+        84
+      ],
+      "sensor": [
+        11,
+        12
+      ],
+      "calculator": [
+        12,
+        12
+      ],
+      "control": [
+        12,
+        12
+      ],
+      "knowledge": [
+        10,
+        12
+      ],
+      "conversation": [
+        12,
+        12
+      ],
+      "diagnostics": [
+        12,
+        12
+      ],
+      "help": [
+        12,
+        12
+      ],
+      "unknown": [
+        4,
+        12
+      ]
+    },
+    "v2_raw": {
+      "overall": [
+        91,
+        96
+      ],
+      "supported": [
+        81,
+        84
+      ],
+      "sensor": [
+        11,
+        12
+      ],
+      "calculator": [
+        12,
+        12
+      ],
+      "control": [
+        12,
+        12
+      ],
+      "knowledge": [
+        10,
+        12
+      ],
+      "conversation": [
+        12,
+        12
+      ],
+      "diagnostics": [
+        12,
+        12
+      ],
+      "help": [
+        12,
+        12
+      ],
+      "unknown": [
+        10,
+        12
+      ]
+    },
+    "v2_reject": {
+      "overall": [
+        92,
+        96
+      ],
+      "supported": [
+        81,
+        84
+      ],
+      "sensor": [
+        11,
+        12
+      ],
+      "calculator": [
+        12,
+        12
+      ],
+      "control": [
+        12,
+        12
+      ],
+      "knowledge": [
+        10,
+        12
+      ],
+      "conversation": [
+        12,
+        12
+      ],
+      "diagnostics": [
+        12,
+        12
+      ],
+      "help": [
+        12,
+        12
+      ],
+      "unknown": [
+        11,
+        12
+      ]
+    }
+  }
+}

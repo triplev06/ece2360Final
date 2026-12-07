@@ -1,0 +1,42 @@
+[
+  {
+    "text": "hot dog",
+    "expected": "unknown",
+    "reason": "hot collides with valid sensor shorthand"
+  },
+  {
+    "text": "blue sky",
+    "expected": "unknown",
+    "reason": "blue alone can resemble LED commands"
+  },
+  {
+    "text": "do not turn on the led",
+    "expected": "blocked_or_clarify",
+    "reason": "negation is discarded by current tokenizer"
+  },
+  {
+    "text": "turn the fan on then off",
+    "expected": "clarify",
+    "reason": "multiple conflicting actions"
+  },
+  {
+    "text": "divide 8 by 0",
+    "expected": "calculator_error",
+    "reason": "arithmetic tool must reject division by zero"
+  },
+  {
+    "text": "what can you do",
+    "expected": "help",
+    "reason": "only you is recognized; can collide with conversation"
+  },
+  {
+    "text": "what is gpio",
+    "expected": "knowledge",
+    "reason": "gpio not in current vocabulary"
+  },
+  {
+    "text": "is it hot or should i turn the fan on",
+    "expected": "clarify",
+    "reason": "multiple intents"
+  }
+]

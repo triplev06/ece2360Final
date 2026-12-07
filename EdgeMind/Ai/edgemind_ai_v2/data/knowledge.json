@@ -1,0 +1,13 @@
+{
+  "capacitor": {"aliases": ["capacitors", "capacitance"], "short": "A capacitor stores energy in an electric field.", "long": "A capacitor consists of conductors separated by an insulating dielectric. Its capacitance measures charge stored per volt.", "formula": "Q = C * V; C is measured in farads."},
+  "resistor": {"aliases": ["resistors", "resistance"], "short": "A resistor opposes electric current.", "long": "An ideal resistor dissipates electrical energy as heat and obeys Ohm's law.", "formula": "V = I * R; R is measured in ohms."},
+  "inductor": {"aliases": ["inductors", "inductance"], "short": "An inductor stores energy in a magnetic field.", "long": "An ideal inductor opposes changes in current; its voltage is proportional to the current's rate of change.", "formula": "V = L * dI/dt; L is measured in henries."},
+  "pwm": {"aliases": ["pulse width modulation"], "short": "PWM varies the duty cycle of a digital pulse train.", "long": "PWM can control LED brightness or average voltage delivered to a load by varying the fraction of time a signal is high.", "formula": "Duty cycle = on time / period. For 0 to V pulses, average voltage = duty cycle * V."},
+  "adc": {"aliases": ["analog to digital converter"], "short": "An ADC converts an analog voltage into a digital number.", "long": "An N-bit ideal ADC has 2^N possible output codes."},
+  "gpio": {"aliases": ["general purpose input output"], "short": "GPIO pins read or drive digital signals."},
+  "transistor": {"aliases": ["transistors", "bjt", "mosfet"], "short": "A transistor can act as an electronic switch or amplifier."},
+  "voltage": {"aliases": [], "short": "Voltage is electric potential difference, measured in volts."},
+  "current": {"aliases": [], "short": "Current is the rate of electric charge flow, measured in amperes."},
+  "logic gate": {"aliases": ["logic gates"], "short": "A logic gate implements a Boolean operation on digital inputs."},
+  "light sensor": {"aliases": ["photoresistor"], "short": "A photoresistor changes resistance with light intensity.", "long": "A voltage divider can convert changing photoresistor resistance into a voltage that an ADC reads."}
+}
