@@ -153,7 +153,7 @@ void loop() {
   if (ui.takeChanged()) drawScreen();
 
   static int lastSW = -1;
-  int sw = digitalRead(32);
+  int sw = digitalRead(JOY_PIN_SW);
 
   if (sw!= lastSW) {
     Serial.printf("Joystick SW: %d\n", sw);

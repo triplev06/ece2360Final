@@ -1,26 +1,30 @@
+
 #pragma once
 #include "input_events.h"
 
-// SunFounder ESP32 kit joystick module -> named events.
-// Wiring (kit example 5.11): VRX -> IO34, VRY -> IO35, SW -> IO33, +5V -> 3.3V, GND -> GND.
-// Power it from 3.3 V so the analog outputs stay within the ESP32's 0-3.3 V ADC range.
-#define JOY_PIN_X   25
-#define JOY_PIN_Y   33
-#define JOY_PIN_SW  32     // LOW when pressed (built-in pull-up on the kit board)
+// ESP32 GPIO assignments
+#define JOY_PIN_X  25
+#define JOY_PIN_Y  33
+#define JOY_PIN_SW 23
 
-// Raw readings are 0-4095. Rest position sits near the middle; past these limits = a push.
-#define JOY_LOW     1000
-#define JOY_HIGH    3000
+// Directional sensitivity
+#define JOY_X_LEFT_DELTA   180
+#define JOY_X_RIGHT_DELTA  200
+#define JOY_Y_UP_DELTA     600
+#define JOY_Y_DOWN_DELTA   220
+// Orientation
+#define JOY_SWAP_XY  0
+#define JOY_INVERT_X 0
+#define JOY_INVERT_Y 0
 
-// Fix orientation here if a direction comes out wrong (check with the "j" Serial command).
-#define JOY_SWAP_XY   0    // 1 if left/right and up/down are swapped
-#define JOY_INVERT_X  0    // 1 if left and right are reversed
-#define JOY_INVERT_Y  0    // 1 if up and down are reversed
-
-#define JOY_REPEAT_DELAY_MS 400   // hold left/right this long to start repeating
-#define JOY_REPEAT_RATE_MS  120   // then one move every this many ms
+// Timing
+#define JOY_REPEAT_DELAY_MS 400
+#define JOY_REPEAT_RATE_MS  120
 #define JOY_DEBOUNCE_MS     30
 
+// Startup calibration
+#define JOY_CALIBRATION_SAMPLES 64
+
 void joystickBegin();
-bool joystickPoll(InputEvent& ev, unsigned long nowMs);   // true = one event produced
-void joystickPrintRaw();                                  // X/Y/SW readings to Serial
+bool joystickPoll(InputEvent& ev, unsigned long nowMs);
+void joystickPrintRaw();
