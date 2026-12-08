@@ -13,3 +13,4 @@ enum class EdgeBackend { CPU, FPGA, Auto };
 // FPGA object must outlive the chatbot. CPU is the default until configured.
 void setEdgeBackend(EdgeBackend mode, EdgeFpga* fpga = nullptr);
 const char* edgeLastBackend(); // CPU, FPGA, CPU fallback, FPGA error, or none
+bool edgeLastResponseSuccessful();

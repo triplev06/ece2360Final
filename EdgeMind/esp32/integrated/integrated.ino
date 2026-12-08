@@ -15,6 +15,10 @@
 #include "ui.h"
 #include "joystick.h"
 #include "assistant.h"
+#include "ir.h"
+#include "sensors.h"
+#include "buzzer.h"
+#include "rgb.h"
 
 
 // CPU first; enable only after checking both boards and unused GPIOs.
@@ -30,9 +34,26 @@ EdgeFpga fpga(Serial2);
 // Ui copies the response into its pager synchronously. Keep storage alive.
 const char* respondToEditor(const char* question) {
   static String answer;
+
+  Serial.printf("[DEBUG] Question: %s\n", question);
+  Serial.println("[DEBUG] Starting inference...");
+
+  unsigned long start = micros();
+
   answer = askEdgeMind(String(question));
+  if (edgeLastResponseSuccessful()) {
+    rgbSetStatus(RgbStatus::ResponseSuccess);
+  } else {
+    rgbSetStatus(RgbStatus::ResponseError);
+  }
+
+  unsigned long elapsed = micros() - start;
+
+  Serial.println("[DEBUG] Inference complete");
+  Serial.printf("[DEBUG] Time: %lu us\n", elapsed);
   Serial.printf("[%s] ", edgeLastBackend());
   Serial.println(answer);
+
   return answer.c_str();
 }
 
@@ -49,8 +70,8 @@ bool showJoyRaw = false;
 
 // Every hardware input feeds in here: fill ev and return true, one event per press.
 bool pollDrivers(InputEvent& ev) {
+  if (irPoll(ev)) return true;
   if (joystickPoll(ev, millis())) return true;
-  // if (irPoll(ev)) return true;   // IR remote, once its driver exists
   return false;
 }
 
@@ -87,33 +108,60 @@ void drawScreen() {
 }
 
 void handle(const InputEvent& ev) {
-  Serial.printf("event %s %d\n", eventName(ev.type), ev.value);
-  bool wasEditing = ui.mode() == Ui::EDITING;
-  ui.handle(ev, millis());
-  if (wasEditing && ui.mode() == Ui::REPLY)
-    Serial.printf("SUBMITTED: \"%s\"\n", ui.lastQuestion());   // inference already ran in the responder
+    Serial.printf("event %s %d\n",
+                  eventName(ev.type), ev.value);
+
+    bool wasEditing = ui.mode() == Ui::EDITING;
+
+    ui.handle(ev, millis());
+
+    if (!wasEditing && ui.mode() == Ui::EDITING) {
+        rgbSetStatus(RgbStatus::Editing);
+    }
+
+    if (wasEditing && ui.mode() == Ui::REPLY) {
+        Serial.printf("SUBMITTED: \"%s\"\n",
+                      ui.lastQuestion());
+    }
 }
 
 void setup() {
   Serial.begin(115200);
+  rgbBegin();
+  delay(500);
+
+  Serial.println("[BOOT] Starting EdgeMind");
+
   ui.setResponder(respondToEditor);
+  Serial.println("[BOOT] Responder configured");
+
 #if EDGE_USE_FPGA
   Serial2.begin(115200, SERIAL_8N1, FPGA_RX, FPGA_TX);
   setEdgeBackend(EdgeBackend::FPGA, &fpga);
-  delay(1000);
-
-  Serial.println("Testing FPGA inference...");
-
-  String testAnswer = askEdgeMind("hello");
-
-  Serial.printf("Backend: %s\n", edgeLastBackend());
-  Serial.println(testAnswer);
 #else
   setEdgeBackend(EdgeBackend::CPU);
 #endif
+
+  Serial.println("[BOOT] Backend configured");
+  
+#if EDGE_USE_FPGA
+  delay(1000);
+
+  Serial.println("[BOOT] Testing FPGA inference...");
+
+  String testAnswer = askEdgeMind("hello");
+
+  Serial.printf("[BOOT] Backend: %s\n", edgeLastBackend());
+  Serial.printf("[BOOT] Response: %s\n", testAnswer.c_str());
+#endif
+
 #if USE_LCD
+  Serial.println("[BOOT] Starting I2C");
+
   Wire.begin(26, 27);
   Wire.setClock(100000);
+
+  Serial.println("[BOOT] Initializing LCD");
 
   lcd.init();
   lcd.backlight();
@@ -123,17 +171,37 @@ void setup() {
   lcd.print("EdgeMind AI");
   lcd.setCursor(0, 1);
   lcd.print("Initializing...");
-  delay(1500);
 
+  Serial.println("[BOOT] LCD initialized");
+
+  delay(1500);
   lcd.clear();
 #endif
+
+  Serial.println("[BOOT] Initializing joystick");
+
   joystickBegin();
+
+  Serial.println("[BOOT] Joystick initialized");
+  irBegin();
+  sensorsBegin();
+  buzzerBegin();
+
+  setEdgeHardware(readEdgeSensor, writeEdgeHardware);
+
   delay(500);
-  Serial.println("EdgeMind integrated editor + AI. Joystick live. Serial keys: 1-9 0 a d w s x k p _ j");
+
+  Serial.println("[BOOT] Drawing screen");
+
   drawScreen();
+  rgbSetStatus(RgbStatus::Editing);
+
+  Serial.println("[BOOT] Setup complete");
 }
 
 void loop() {
+  sensorsUpdate();
+  buzzerUpdate();
   InputEvent ev;
   if (pollDrivers(ev)) handle(ev);
 

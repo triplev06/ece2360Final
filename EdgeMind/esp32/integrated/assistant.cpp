@@ -11,6 +11,12 @@ EdgeBackend backend = EdgeBackend::CPU;
 EdgeFpga* fpgaDevice = nullptr;
 const char* lastBackend = "none";
 bool mathActive = false;
+bool responseSuccessful = false;
+
+String success(String response) {
+    responseSuccessful = true;
+    return response;
+}
 double lastResult = 0;
 unsigned replyIndex = 0;
 using std::string;
@@ -52,7 +58,7 @@ String result(double a, char op, double b) {
     double r=op=='+'?a+b:op=='-'?a-b:op=='*'?a*b:a/b;
     if(!std::isfinite(r)) return "Result out of range.";
     lastResult=r; mathActive=true;
-    char out[64]; snprintf(out,sizeof(out),"%.9g",r); return String(out);
+    char out[64]; snprintf(out,sizeof(out),"%.9g",r); return success(String(out));
 }
 String calculator(string s) {
     for(const char* p : {"what is ","how much is ","calculate ","compute "}) if(starts(s,p)){s.erase(0,strlen(p));break;}
@@ -63,17 +69,52 @@ String calculator(string s) {
     for(const auto& o:ops){size_t n=strlen(o.text);if(strncmp(p,o.text,n)==0){p+=n;if(number(p,b)&&!*p)return result(a,o.op,b);break;}}
     return "Try: 25 times 12.";
 }
+
 String sensor(const string& s) {
-    const char* topic=nullptr; const char* unit=nullptr;
-    if(has(s,"temperature")||has(s,"temp")){topic="temperature";unit=" C";}
-    else if(has(s,"humidity")){topic="humidity";unit="%";}
-    else if(has(s,"light")||has(s,"brightness")){topic="light";unit=" ADC";}
-    if(!topic)return "Ask for temperature, humidity or light.";
-    float value=0;
-    if(!readSensor || !readSensor(topic,value) || !std::isfinite(value))return "Sensor unavailable.";
-    char out[80];snprintf(out,sizeof(out),"%s: %.3g%s",topic,double(value),unit);return String(out);
+    const char* topic = nullptr;
+    const char* unit = nullptr;
+
+    if (has(s, "temperature") || has(s, "temp")) {
+        topic = "temperature";
+        unit = " C";
+    }
+    else if (has(s, "humidity")) {
+        topic = "humidity";
+        unit = "%";
+    }
+    else if (has(s, "light") || has(s, "brightness")) {
+        topic = "light";
+        unit = " ADC";
+    }
+
+    if (!topic) {
+        return "Ask for temperature, humidity or light.";
+    }
+
+    float value = 0;
+
+    if (!readSensor || !readSensor(topic, value)
+        || !std::isfinite(value)) {
+        return "Sensor unavailable.";
+    }
+
+    char out[80];
+
+    if (strcmp(topic, "temperature") == 0) {
+        float tempF = value * 1.8f + 32.0f;
+
+        snprintf(out, sizeof(out),
+            "Temp: %.1f C / %.1f F", value, tempF);
+    }
+    else {
+        snprintf(out, sizeof(out),
+            "%s: %.3g%s", topic, double(value), unit);
+    }
+
+    return success(String(out));
 }
-String control(const string& s) {
+
+    String control(const string& s) {
     // Exact allowlist: no partial matches, negations or compound actions.
     const char* device=nullptr; const char* action=nullptr;
     if(s=="beep"){device="buzzer";action="beep";}
@@ -86,7 +127,7 @@ String control(const string& s) {
     }
     if(!device)return "Name one device and action. No action taken.";
     if(!writeHardware||!writeHardware(device,action))return "Hardware unavailable. Action not confirmed.";
-    return String(device)+" "+action+". Done!";
+    return success(String(device)+" "+action+". Done!");
 }
 struct Topic {const char* word;const char* answer;};
 const Topic topics[]={
@@ -116,7 +157,15 @@ const Topic topics[]={
 {"light sensor","A photoresistor changes resistance with light intensity."},
 {"photoresistor","A photoresistor changes resistance with light intensity."},
 };
-String knowledge(const string& s){for(const auto& t:topics)if(has(s,t.word))return t.answer;return "I do not have that topic stored.";}
+String knowledge(const string& s) {
+    for (const auto& t : topics) {
+        if (has(s, t.word)) {
+            return success(String(t.answer));
+        }
+    }
+
+    return "I do not have that topic stored.";
+}
 String conversation(const string& s){
     if(has(s,"name")||s=="who are you")return "I'm EdgeMind. Small circuits, big ambitions.";
     if(has(s,"joke"))return "Resistors never give up. They just resist.";
@@ -133,8 +182,12 @@ void setEdgeBackend(EdgeBackend mode, EdgeFpga* fpga) {
     backend=mode; fpgaDevice=fpga; lastBackend="none";
 }
 const char* edgeLastBackend(){return lastBackend;}
+bool edgeLastResponseSuccessful() {
+    return responseSuccessful;
+}
 String askEdgeMind(const String& question){
-    lastBackend="none";
+    lastBackend = "none";
+    responseSuccessful = false;
     if(question.length()==0||question.length()>256)return "Enter 1 to 256 characters.";
     string original(question.c_str()), s=unwrap(clean(original));
     if(s.empty())return "Enter a question.";
@@ -160,15 +213,31 @@ String askEdgeMind(const String& question){
     int intent=edge::select(z,raw,score);
     // Small explicit recovery path for the diagnostics phrases already tested.
     if(s=="run diagnostics"||s=="run a diagnostic"||s=="run a system diagnostic"||s=="check system status")intent=5;
-    if(intent!=1)mathActive=false;
-    switch(intent){
-        case 0:return sensor(s);
-        case 1:return calculator(s);
-        case 2:return control(s);
-        case 3:return knowledge(s);
-        case 4:return conversation(s);
-        case 5:return String("Inference: ")+lastBackend+".";
-        case 6:return "Ask for math, sensors, LED, buzzer, electronics or system status.";
-        default:return "I don't know that yet. Try help.";
+        if (intent != 1) mathActive = false;
+
+    switch (intent) {
+        case 0:
+            return sensor(s);
+
+        case 1:
+            return calculator(s);
+
+        case 2:
+            return control(s);
+
+        case 3:
+            return knowledge(s);
+
+        case 4:
+            return success(conversation(s));
+
+        case 5:
+            return success(String("Inference: ") + lastBackend + ".");
+
+        case 6:
+            return success("Ask for math, sensors, LED, buzzer, electronics or system status.");
+
+        default:
+            return "I don't know that yet. Try help.";
     }
 }
